@@ -1,0 +1,16 @@
+{
+  "name": "wa_vjezbe_02",
+  "version": "1.0.0",
+  "description": "Samostalni zadatak za vježbu 2 - poslužitelj za agenciju za nekretnine",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
