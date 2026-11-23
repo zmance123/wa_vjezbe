@@ -51,6 +51,14 @@
               <span>€{{ pizza.cijene.jumbo }}</span>
             </div>
           </div>
+
+          <RouterLink
+            :to="`/pizze/${pizza.naziv}`"
+            @click.stop
+            class="block mt-4 text-orange-500 underline"
+          >
+            Detalji
+          </RouterLink>
         </div>
       </div>
     </div>

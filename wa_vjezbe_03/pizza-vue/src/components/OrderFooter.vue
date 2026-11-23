@@ -87,6 +87,26 @@
       </button>
     </div>
 
+    <div class="mt-4 max-w-2xl mx-auto flex gap-2">
+      <input
+        v-model="prezime"
+        placeholder="Prezime"
+        class="flex-1 px-2 py-1 rounded bg-white text-black"
+      />
+      <input
+        v-model="adresa"
+        placeholder="Adresa"
+        class="flex-1 px-2 py-1 rounded bg-white text-black"
+      />
+      <input
+        v-model="telefon"
+        placeholder="Telefon"
+        class="flex-1 px-2 py-1 rounded bg-white text-black"
+      />
+    </div>
+
+    <p v-if="poruka" class="mt-4 text-center font-semibold">{{ poruka }}</p>
+
     <div
       v-if="narucene_pizze.length"
       class="mt-4 max-w-2xl mx-auto max-h-40 overflow-y-auto bg-slate-800/50 backdrop-blur-sm rounded-lg p-3 border border-slate-600"
@@ -102,7 +122,10 @@
             {{ stavka.naziv }} ({{ stavka.velicina }}) x{{ stavka.kolicina }}
           </div>
           <div class="text-orange-400 font-semibold">
-            {{ (props.odabranaPizza.cijene[stavka.velicina] * stavka.kolicina).toFixed(2) }}€
+            {{ (stavka.cijena * stavka.kolicina).toFixed(2) }}€
+            <button @click="obrisiStavku(index)" class="ml-2 text-red-400 cursor-pointer">
+              Ukloni
+            </button>
           </div>
         </li>
       </ul>
@@ -127,6 +150,11 @@ const narucene_pizze = ref([])
 const odabranaVelicina = ref('mala')
 const kolicina = ref(1)
 
+const prezime = ref('')
+const adresa = ref('')
+const telefon = ref('')
+const poruka = ref('')
+
 const ukupna_cijena_stavke = computed(() => {
   const cijenaPoKomadu = props.odabranaPizza.cijene[odabranaVelicina.value]
   return (cijenaPoKomadu * kolicina.value).toFixed(2)
@@ -137,36 +165,42 @@ function dodajUNarudzbu() {
     naziv: props.odabranaPizza.naziv,
     velicina: odabranaVelicina.value,
     kolicina: kolicina.value,
+    cijena: props.odabranaPizza.cijene[odabranaVelicina.value],
   }
   narucene_pizze.value.push(novaStavka)
   console.log('Naručene pizze:', narucene_pizze.value)
 }
 
+function obrisiStavku(index) {
+  narucene_pizze.value.splice(index, 1)
+}
+
 async function posaljiNarudzbu() {
+  if (narucene_pizze.value.length === 0) {
+    poruka.value = 'Košarica je prazna! Molimo dodajte pizze prije narudžbe.'
+    return
+  }
+
+  if (!prezime.value || !adresa.value || !telefon.value) {
+    poruka.value = 'Molimo unesite prezime, adresu i telefon.'
+    return
+  }
+
   try {
-    if (narucene_pizze.value.length === 0) {
-      alert('Košarica je prazna! Molimo dodajte pizze prije narudžbe.')
-      return
-    }
-
-    const podaciZaDostavu = {
-      prezime: 'Pilić',
-      adresa: 'Ilica 305, Zagreb',
-      telefon: '091234567',
-    }
-
     const odgovor = await axios.post('http://localhost:3000/narudzbe', {
       narucene_pizze: narucene_pizze.value,
-      podaci_dostava: podaciZaDostavu,
+      podaci_dostava: {
+        prezime: prezime.value,
+        adresa: adresa.value,
+        telefon: telefon.value,
+      },
     })
-
     console.log('Narudžba uspješno poslana:', odgovor.data)
-    alert('Hvala! Vaša narudžba je uspješno poslana.')
-
+    poruka.value = odgovor.data.message
     narucene_pizze.value = []
   } catch (error) {
     console.error('Greška pri slanju narudžbe:', error)
-    alert('Došlo je do greške pri slanju narudžbe. Molimo pokušajte ponovno.')
+    poruka.value = error.response?.data?.message || 'Došlo je do greške pri slanju narudžbe.'
   }
 }
 </script>
